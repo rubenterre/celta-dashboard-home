@@ -1,0 +1,16 @@
+[build]
+  command = "exit 0" # No hay build step
+  publish = "."
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[headers]
+  [[headers.all]]
+    [headers.all.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' https://openweathermap.org https://crests.football-data.org data:; connect-src 'self'; style-src 'self' 'unsafe-inline';"

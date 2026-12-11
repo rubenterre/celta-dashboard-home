@@ -1,0 +1,147 @@
+:root {
+    --primary-celeste: #8AC3EE;
+    --accent-red: #E5254E;
+    --accent-gold: #B19221;
+    --bg-dark: #0B1720;
+    --card-bg: #111F2A;
+    --text-main: #F5F8FC;
+    --text-soft: #A7B7C7;
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --ok-color: #3EE98B;
+    --error-color: #FF7F5F;
+    --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+    margin: 0; padding: 0; box-sizing: border-box;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: radial-gradient(circle at top, #14283a 0, #050b10 55%, #020509 100%);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: clamp(600px, 65%, 1fr) 400px;
+    grid-template-rows: 1fr 80px;
+    gap: 1.5rem;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem;
+}
+
+/* Tarjetas */
+.card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    border: 1px solid var(--border-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-header {
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, rgba(138,195,238,.16), rgba(11,23,32,.9));
+    border-bottom: 1px solid var(--border-glass);
+}
+
+/* Reloj */
+.clock-container {
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+#clock-time {
+    font-size: clamp(4rem, 10vw, 6rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+#clock-time span {
+    font-size: 0.4em;
+    color: var(--primary-celeste);
+    margin-left: 4px;
+}
+
+#clock-date {
+    color: var(--text-soft);
+    text-transform: capitalize;
+    margin-top: 0.5rem;
+    font-size: 1.2rem;
+}
+
+/* Tabla */
+.table-container { overflow-y: auto; flex: 1; }
+table { width: 100%; border-collapse: collapse; font-size: 1.1rem; }
+
+thead tr {
+    background: linear-gradient(90deg, rgba(138,195,238,.18), rgba(138,195,238,.02));
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--text-soft);
+}
+
+th, td { padding: 0.75rem 1rem; text-align: center; }
+td { text-align: left; }
+tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+
+.row-celta {
+    background: rgba(138,195,238, 0.1) !important;
+    color: var(--primary-celeste);
+    font-weight: 700;
+}
+
+.row-top4 { color: var(--accent-gold); font-weight: 700; }
+
+/* Weather & Layout Adjustments */
+.side-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.panel-footer {
+    grid-column: 1 / span 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-soft);
+}
+
+.status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--ok-color);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        overflow-y: auto;
+    }
+    .panel-footer { grid-column: 1; }
+}

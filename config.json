@@ -1,0 +1,14 @@
+{
+  "city": "Santiago de Compostela",
+  "team_name": "RC Celta",
+  "night_mode": {
+    "start": 23,
+    "end": 7,
+    "dim_opacity": 0.4
+  },
+  "refresh_intervals": {
+    "weather": 900,
+    "standings": 300,
+    "next_match": 1800
+  }
+}
