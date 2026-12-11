@@ -163,38 +163,39 @@ function renderWeather(data) {
     const hourContainer = document.getElementById('weather-forecast-hours');
     const dayContainer = document.getElementById('weather-forecast-days');
 
-    // 1. Validación de seguridad extrema
-    if (!data || !data.main || !data.weather || !Array.isArray(data.weather) || data.weather.length === 0) {
-        console.error("Datos de clima inválidos para renderizar:", data);
+    // 1. Validación de seguridad: Ahora buscamos dentro de 'current'
+    if (!data || !data.current || !data.current.main || !data.current.weather) {
+        console.error("Estructura de datos de clima incorrecta:", data);
         container.innerHTML = `<div class="error-msg">Datos de clima no disponibles</div>`;
         return;
     }
 
+    // 2. Asignamos las referencias para que el código sea legible
+    const currentData = data.current;
+    const forecastData = data.forecast;
+
     cityEl.textContent = config.city;
     
-    // 2. Extraer datos con seguridad (Optional Chaining)
-    const main = data.main;
-    const weather = data.weather[0];
-    const wind = data.wind || {};
-    const icon = weather.icon || '01d';
+    // 3. Extraer datos del tiempo actual (usando la propiedad 'current')
+    const { main, weather, wind } = currentData;
+    const icon = weather[0]?.icon || '01d';
 
-    // 3. Renderizado del tiempo actual
     container.innerHTML = `
         <div class="weather-main">
             <img src="https://openweathermap.org/img/wn/${icon}@4x.png" alt="clima">
-            <div class="temp-big">${Math.round(main.temp)}°C</div>
-            <div class="desc">${weather.description}</div>
-        </div>
+            <div class="temp-big">${Math.round(main.temp)}°C</div >
+            <div class="desc">${weather[0].description}</div >
+        </div >
         <div class="weather-details">
             <span>Sensación: ${Math.round(main.feels_like || main.temp)}°C</span>
             <span>Humedad: ${main.humidity || 0}%</span>
-            <span>Viento: ${Math.round((wind.speed || 0) * 3.6)} km/h</span>
-        </div>
+            <span>Viento: ${Math.round((wind?.speed || 0) * 3.6)} km/h</span>
+        </div >
     `;
 
-    // 4. Renderizado de las horas (Próximos 6 tramos)
-    if (data.forecast && data.forecast.list) {
-        hourContainer.innerHTML = data.forecast.list.slice(0, 6).map(slot => {
+    // 4. Renderizado de las horas (Próximos 6 tramos del forecast)
+    if (forecastData && forecastData.list) {
+        hourContainer.innerHTML = forecastData.list.slice(0, 6).map(slot => {
             const iconSlot = slot.weather?.[0]?.icon || '01d';
             const tempSlot = Math.round(slot.main?.temp || 0);
             const hourStr = new Date(slot.dt * 1000).getHours().toString().padStart(2, '0') + ':00';
@@ -203,7 +204,7 @@ function renderWeather(data) {
                     <span class="time">${hourStr}</span>
                     <img src="https://openweathermap.org/img/wn/${iconSlot}.png" alt="icon">
                     <span class="temp">${tempSlot}°</span>
-                </div>
+                </div >
             `;
         }).join('');
     } else {
@@ -211,10 +212,10 @@ function renderWeather(data) {
     }
 
     // 5. Renderizado de los días (5 días)
-    if (data.forecast && data.forecast.list) {
+    if (forecastData && forecastData.list) {
         const dailyData = [];
-        for (let i = 0; i < data.forecast.list.length; i++) {
-            const slot = data.forecast.list[i];
+        for (let i = 0; i < forecastData.list.length; i++) {
+            const slot = forecastData.list[i];
             const date = new Date(slot.dt * 1000);
             const hour = date.getHours();
             // Buscamos un tramo alrededor de las 14:00 para tener un dato representativo del día
@@ -232,7 +233,7 @@ function renderWeather(data) {
                     <span class="day">${dateStr}</span>
                     <img src="https://openweathermap.org/img/wn/${iconSlot}.png" alt="icon">
                     <span class="temp">${tempSlot}°</span>
-                </div>
+                </div >
             `;
         }).join('');
     } else {
