@@ -89,6 +89,61 @@ body {
     font-size: 1.2rem;
 }
 
+/* --- Widget de Calendario HUD --- */
+.calendar-widget {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 3px solid var(--celeste); /* Usamos el color celeste de la identidad */
+    padding: 15px;
+    border-radius: 8px;
+    display: inline-block;
+    min-width: 220px;
+    margin-left: 20px;
+}
+
+.calendar-month-name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: var(--dorado); /* Color dorado para el nombre del mes */
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* 7 columnas para los días */
+    gap: 5px;
+    text-align: center;
+}
+
+.cal-day-name {
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: var(--celeste);
+    padding-bottom: 5px;
+}
+
+.cal-day {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fff;
+    padding: 5px 0;
+    border-radius: 4px;
+}
+
+/* Resaltado para el día de hoy */
+.cal-day.today {
+    background-color: var(--primary-celeste); /* Ahora usamos el dorado */
+    color: #000; /* Cambiamos el texto a negro para que sea perfectamente legible sobre el dorado */
+    font-weight: bold;
+    box-shadow: 0 0 12px var(--primary-celeste); /* Un pequeño resplandor dorado */
+}
+
+/* Estilo para días que no pertenecen al mes actual (opcional, para limpieza) */
+.cal-day.other-month {
+    opacity: 0.2;
+}
+
 /* Tabla */
 .table-container { overflow-y: scroll; flex: 1; }
 table { width: 100%; border-collapse: collapse; font-size: 1.1rem; }
@@ -119,6 +174,13 @@ tr:nth-child(even) { background: rgba(255,255,255,0.02); }
     flex-direction: column;
     gap: 1.5rem;
     order: -1;
+}
+
+.panel-clock{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .panel-footer {

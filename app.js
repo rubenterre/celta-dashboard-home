@@ -24,6 +24,8 @@ async function init() {
         // 3. Carga inicial de datos
         await refreshAll();
 
+        renderCalendar();
+
         // 4. Configurar ciclos de refresco automáticos
         setupIntervals();
 
@@ -156,6 +158,48 @@ async function fetchNextMatch() {
 }
 
 // --- Renderizado (UI) ---
+
+function renderCalendar() {
+    const container = document.getElementById('calendar-widget');
+    if (!container) return;
+
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const today = now.getDate();
+
+    // Configuración de nombres de meses y días
+    const monthName = new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(now);
+    const dayNames = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+    // Calcular el primer día del mes y cuántos días tiene
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    // Ajuste para que la semana empiece en Lunes (0 es domingo en JS, nosotros queremos que Lunes sea 0)
+    const adjustedFirstDay = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    let html = `<div class="calendar-month-name">${monthName}</div>`;
+    html += `<div class="calendar-grid">`;
+
+    // 1. Añadir los nombres de los días (L, M, X...)
+    dayNames.forEach(day => {
+        html += `<div class="cal-day-name">${day}</div>`;
+    });
+
+    // 2. Añadir huecos vacíos para los días del mes anterior
+    for (let i = 0; i < adjustedFirstDay; i++) {
+        html += `<div class="cal-day other-month"></div>`;
+    }
+
+    // 3. Añadir los días del mes actual
+    for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = day === today ? 'today' : '';
+        html += `<div class="cal-day ${isToday}">${day}</div>`;
+    }
+
+    html += `</div>`;
+    container.innerHTML = html;
+}
 
 function renderWeather(data) {
     const container = document.getElementById('weather-current');
