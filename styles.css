@@ -143,6 +143,11 @@ tr:nth-child(even) { background: rgba(255,255,255,0.02); }
     background: var(--ok-color);
 }
 
+.panel-datos{
+display: flex;
+align-items: center;
+}
+
 .weather-content{
     display: flex;
     flex-direction: column;
