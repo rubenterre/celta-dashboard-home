@@ -13,4 +13,5 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
-    Content-Security-Policy = "default-src 'self'; img-src 'self' https://openweathermap.org https://crests.football-data.org data:; connect-src 'self'; style-src 'self' 'unsafe-inline';"
+    # Hemos añadido 'script-src self' y ajustado el resto para que sea compatible
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; img-src 'self' https://openweathermap.org https://crests.football-data.org data:; connect-src 'self'; style-src 'self' 'unsafe-inline';"
