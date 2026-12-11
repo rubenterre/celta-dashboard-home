@@ -126,7 +126,17 @@ tr:nth-child(even) { background: rgba(255,255,255,0.02); }
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1.5rem;
+    padding: 1rem;
+}
+
+.match-info{
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.team{
+color: var(--accent-gold);
 }
 
 .status-indicator {

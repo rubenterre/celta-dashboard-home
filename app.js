@@ -256,7 +256,6 @@ function renderStandings(data) {
         tr.innerHTML = `
             <td>${team.position}</td>
             <td class="team-cell">
-                <span class="team-code">${team.teamCode}</span>
                 <span class="team-name">${team.teamName}</span>
                 ${isCelta ? '<span class="badge-celta">Celta</span>' : ''}
             </td>

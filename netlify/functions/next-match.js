@@ -4,7 +4,7 @@ export const handler = async (event) => {
   const TEAM_ID = process.env.TEAM_ID || '84';
 
   try {
-    const response = await fetch(`https://api.football-data.org/v4/teams/${TEAM_ID}/matches?status=SCHEDULED`, {
+    const response = await fetch(`https://api.football-data.org/v4/teams/84/matches?status=SCHEDULED`, {
       headers: { 'X-Auth-Token': TOKEN }
     });
 

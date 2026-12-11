@@ -17,6 +17,7 @@ export const handler = async (event) => {
       table.map(entry => ({
         position: entry.position,
         teamName: entry.team.name,
+        teamCode: entry.team.shortName,
         played: entry.playedGames,
         won: entry.won,
         draw: entry.draw,
