@@ -271,36 +271,33 @@ function renderStandings(data) {
     });
 }
 
-function renderNextMatch(match) {
+function renderNextMatch(data) {
     const container = document.getElementById('next-match');
-    if (match.error) {
-        container.innerHTML = `<span>Sin próximo partido</span>`;
+    
+    // Si la API nos dice que no hay partidos programados
+    if (data.error) {
+        container.innerHTML = `<div class="no-data">No hay partidos próximos</div>`;
         return;
     }
 
-    const matchDate = new Date(match.utcDate);
-    const now = new Date();
-    const diff = matchDate - now;
-
-    if (diff < 0) {
-        container.innerHTML = `<span>Partido en curso o finalizado</span>`;
-        return;
-    }
-
-    // Cálculo de cuenta atrás simple
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const countdown = `${days}d ${hours}h`;
-
+    // Si los datos son correctos, mostramos el partido
     container.innerHTML = `
-        <div class="match-event">
-            <span class="match-comp">${match.competition}</span>
-            <div class="match-teams">
-                <span class="team">${match.homeCode}</span> 
-                <span class="vs">vs</span> 
-                <span class="team">${match.awayCode}</span>
+        <div class="match-card">
+            <div class="match-info">
+                <span class="competition">${data.competition}</span>
+                <div class="teams">
+                    <span class="team">${data.homeTeam} (${data.homeCode})</span>
+                    <span class="vs">vs</span>
+                    <span class="team">${data.awayTeam} (${data.awayCode})</span>
+                </div>
+                <div class="match-time">${new Date(data.utcDate).toLocaleString('es-ES', { 
+                    weekday: 'short', 
+                    day: 'numeric', 
+                    month: 'short', 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                })}</div>
             </div>
-            <span class="match-countdown">${countdown}</span>
         </div>
     `;
 }

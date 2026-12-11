@@ -10,10 +10,15 @@ export const handler = async (event) => {
 
     if (!response.ok) throw new Error('API_UNAVAILABLE');
 
-    const matches = await response.json();
+    const data = await response.json();
+  
+    const matches = data.matches || [];
     
     if (matches.length === 0) {
-      return { statusCode: 200, body: JSON.stringify({ error: "NO_MATCHES" }) };
+      return { 
+        statusCode: 200, 
+        body: JSON.stringify({ error: "NO_MATCHES_FOUND" }) 
+      };
     }
 
     // Tomamos el primer partido programado
@@ -36,9 +41,10 @@ export const handler = async (event) => {
     };
 
   } catch (error) {
+    console.error("Error en next-match function:", error.message);
     return {
       statusCode: 502,
-      body: JSON.stringify({ error: "NEXT_MATCH_UNAVAILABLE" })
+      body: JSON.stringify({ error: "NEXT_MATCH_UNAVAILABLE", details: error.message })
     };
   }
 };
