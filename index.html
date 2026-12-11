@@ -1,69 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es-ES">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="robots" content="noindex,nofollow">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="robots" content="noindex,nofollow" />
     <title>Janet Dashboard</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div id="app" class="dashboard-grid">
-        <!-- Columna Izquierda: Clasificación -->
-        <section class="card panel-main" id="panel-standings">
-            <header class="card-header">
-                <div class="header-title">
-                    <span class="badge-status" id="status-standings"></span>
-                    <h2 id="standings-title">Clasificación · LaLiga EA Sports</h2>
-                </div>
-                <div class="header-info" id="last-update-standings"></div>
-            </header>
-            <div class="table-container">
-                <table id="standings-table">
-                    <thead>
-                        <tr>
-                            <th>#</th><th>EQUIPO</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>PTS</th>
-                        </tr>
-                    </thead>
-                    <tbody id="standings-body">
-                        <!-- Inyectado por JS -->
-                    </tbody>
-                </table>
-            </div>
+      <!-- Columna Izquierda: Clasificación -->
+      <section class="card panel-main" id="panel-standings">
+        <header class="card-header">
+          <div class="header-title">
+            <span class="badge-status" id="status-standings"></span>
+            <h2 id="standings-title">Clasificación · LaLiga EA Sports</h2>
+          </div>
+          <div class="header-info" id="last-update-standings"></div>
+        </header>
+        <div class="table-container">
+          <table id="standings-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>EQUIPO</th>
+                <th>PJ</th>
+                <th>G</th>
+                <th>E</th>
+                <th>P</th>
+                <th>DG</th>
+                <th>PTS</th>
+              </tr>
+            </thead>
+            <tbody id="standings-body">
+              <!-- Inyectado por JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Columna Derecha: Reloj y Clima -->
+      <aside class="side-panels">
+        <section class="card panel-clock">
+          <div class="clock-container">
+            <div id="clock-time">00:00<span id="clock-seconds">00</span></div>
+            <div id="clock-date">Cargando fecha...</div>
+          </div>
         </section>
 
-        <!-- Columna Derecha: Reloj y Clima -->
-        <aside class="side-panels">
-            <section class="card panel-clock">
-                <div class="clock-container">
-                    <div id="clock-time">00:00<span id="clock-seconds">00</span></div>
-                    <div id="clock-date">Cargando fecha...</div>
-                </div>
-            </section>
-
-            <section class="card panel-weather" id="panel-weather">
-                <header class="card-header">
-                    <h2 id="weather-city">Clima</h2>
-                </header>
-                <div id="weather-current" class="weather-content">
-                    <!-- Inyectado por JS -->
-                </div>
-                <div id="weather-forecast-hours" class="forecast-hours"></div>
-                <div id="weather-forecast-days" class="forecast-days"></div>
-            </section>
-        </aside>
-
-        <!-- Barra Inferior -->
-        <footer class="card panel-footer">
-            <div id="next-match" class="next-match-info">
-                <!-- Inyectado por JS -->
+        <section class="card panel-weather" id="panel-weather">
+          <header class="card-header">
+            <h2 id="weather-city">Clima</h2>
+          </header>
+          <div class="panel-datos">
+            <div id="weather-current" class="weather-content">
+              <!-- Inyectado por JS -->
             </div>
-            <div id="global-status" class="status-indicator">
-                <span class="status-dot"></span>
-                <span class="status-text">Iniciando...</span>
+            <div class="weather-forecast">
+              <div id="weather-forecast-hours" class="forecast-hours"></div>
+              <div id="weather-forecast-days" class="forecast-days"></div>
             </div>
-        </footer>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Barra Inferior -->
+      <footer class="card panel-footer">
+        <div id="next-match" class="next-match-info">
+          <!-- Inyectado por JS -->
+        </div>
+        <div id="global-status" class="status-indicator">
+          <span class="status-dot"></span>
+          <span class="status-text">Iniciando...</span>
+        </div>
+      </footer>
     </div>
     <script src="app.js"></script>
-</body>
+  </body>
 </html>
