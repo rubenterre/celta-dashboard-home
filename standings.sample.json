@@ -1,0 +1,11 @@
+[
+  {
+    "position": 1, "teamName": "Real Madrid", "teamCode": "RMA", "played": 16, "won": 12, "draw": 3, "lost": 1, "gf": 36, "gc": 14, "dg": 22, "pts": 39
+  },
+  {
+    "position": 2, "teamName": "Barça", "teamCode": "BAR", "played": 16, "won": 12, "draw": 2, "lost": 2, "gf": 41, "gc": 17, "dg": 24, "pts": 38
+  },
+  {
+    "position": 5, "teamName": "RC Celta", "teamCode": "CEL", "played": 16, "won": 8, "draw": 4, "lost": 4, "gf": 25, "gc": 20, "dg": 5, "pts": 28
+  }
+]

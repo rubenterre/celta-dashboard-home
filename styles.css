@@ -12,6 +12,12 @@
     --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+.status-ok { background-color: var(--ok-color); }
+.status-error { background-color: var(--error-color); }
+.status-loading { background-color: var(--primary-celeste); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+.badge-celta { border: 1px solid var(--primary-celeste); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 8px; }
+
 * {
     margin: 0; padding: 0; box-sizing: border-box;
     user-select: none; -webkit-tap-highlight-color: transparent;
@@ -78,7 +84,7 @@ body {
 
 #clock-date {
     color: var(--text-soft);
-    text-transform: capitalize;
+    text-transform: uppercase;
     margin-top: 0.5rem;
     font-size: 1.2rem;
 }
@@ -112,6 +118,7 @@ tr:nth-child(even) { background: rgba(255,255,255,0.02); }
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    order: -1;
 }
 
 .panel-footer {
