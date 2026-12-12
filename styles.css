@@ -265,7 +265,7 @@ justify-content: center;
 }
 
 .forecast-item img{
-    width: 70px;
+    width: 90px;
 }
 
 .forecast-days{
@@ -278,6 +278,10 @@ justify-content: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.forecast-day img{
+    width: 90px;
 }
 
 /* Responsive */
