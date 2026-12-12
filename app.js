@@ -232,11 +232,6 @@ function renderWeather(data) {
             <div class="temp-big">${Math.round(main.temp)}°C</div >
             <div class="desc">${weather[0].description}</div >
         </div >
-        <div class="weather-details">
-            <span>Sensación: ${Math.round(main.feels_like || main.temp)}°C</span>
-            <span>Humedad: ${main.humidity || 0}%</span>
-            <span>Viento: ${Math.round((wind?.speed || 0) * 3.6)} km/h</span>
-        </div >
 <section class="weather-card__details">
         <div class="weather-card__detail weather-card__detail--feels">
           <img src="assets/icons/thermometer-list.svg" alt="Icono de sensación térmica" class="weather-card__detail-icon weather-card__detail-icon--feels" aria-hidden="true">
