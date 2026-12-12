@@ -313,6 +313,14 @@ justify-content: center;
     border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
+.match-title{
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent-gold);
+    font-weight: bold;
+}
+
 .competition {
     font-size: 0.8rem;
     text-transform: uppercase;

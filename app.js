@@ -336,6 +336,7 @@ function renderNextMatch(data) {
     container.innerHTML = `
         <div class="match-card">
             <div class="match-header">
+                <h2 class="match-title">Próximo partido</h2>
                 <span class="competition">${data.competition}</span>
             </div>
             
