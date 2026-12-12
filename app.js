@@ -207,26 +207,28 @@ function renderWeather(data) {
     const hourContainer = document.getElementById('weather-forecast-hours');
     const dayContainer = document.getElementById('weather-forecast-days');
 
-    // 1. Validación de seguridad: Ahora buscamos dentro de 'current'
+    // 1. Validación de seguridad
     if (!data || !data.current || !data.current.main || !data.current.weather) {
-        console.error("Estructura de datos de clima incorrecta:", data);
-        container.innerHTML = `<div class="error-msg">Datos de clima no disponibles</div>`;
+        console.error("Datos de clima inválidos para renderizar:", data);
+        container.innerHTML = `<div class="error-msg">Datos de clima no disponibles</div`;
         return;
     }
 
-    // 2. Asignamos las referencias para que el código sea legible
     const currentData = data.current;
     const forecastData = data.forecast;
 
     cityEl.textContent = config.city;
     
-    // 3. Extraer datos del tiempo actual (usando la propiedad 'current')
+    // 2. Extraer datos del tiempo actual
     const { main, weather, wind } = currentData;
-    const icon = weather[0]?.icon || '01d';
+    const iconCode = weather[0]?.icon || '01d';
+    
+    // CAMBIO: Ahora la ruta apunta a tus iconos locales
+    const iconPath = `assets/weather-icons/${iconCode}.gif`;
 
     container.innerHTML = `
         <div class="weather-main">
-            <img src="https://openweathermap.org/img/wn/${icon}@4x.png" alt="clima">
+            <img src="${iconPath}" alt="clima">
             <div class="temp-big">${Math.round(main.temp)}°C</div >
             <div class="desc">${weather[0].description}</div >
         </div >
@@ -237,16 +239,20 @@ function renderWeather(data) {
         </div >
     `;
 
-    // 4. Renderizado de las horas (Próximos 6 tramos del forecast)
+    // 3. Renderizado de las horas (Próximos 6 tramos)
     if (forecastData && forecastData.list) {
         hourContainer.innerHTML = forecastData.list.slice(0, 6).map(slot => {
             const iconSlot = slot.weather?.[0]?.icon || '01d';
             const tempSlot = Math.round(slot.main?.temp || 0);
             const hourStr = new Date(slot.dt * 1000).getHours().toString().padStart(2, '0') + ':00';
+            
+            // CAMBIO: También usamos tus iconos locales aquí
+            const iconPathSlot = `assets/weather-icons/${iconSlot}.gif`;
+            
             return `
                 <div class="forecast-item">
                     <span class="time">${hourStr}</span>
-                    <img src="https://openweathermap.org/img/wn/${iconSlot}.png" alt="icon">
+                    <img src="${iconPathSlot}" alt="icon">
                     <span class="temp">${tempSlot}°</span>
                 </div >
             `;
@@ -255,14 +261,13 @@ function renderWeather(data) {
         hourContainer.innerHTML = '';
     }
 
-    // 5. Renderizado de los días (5 días)
+    // 4. Renderizado de los días (5 días)
     if (forecastData && forecastData.list) {
         const dailyData = [];
         for (let i = 0; i < forecastData.list.length; i++) {
             const slot = forecastData.list[i];
             const date = new Date(slot.dt * 1000);
             const hour = date.getHours();
-            // Buscamos un tramo alrededor de las 14:00 para tener un dato representativo del día
             if (hour >= 12 && hour <= 14) {
                 dailyData.push(slot);
             }
@@ -272,10 +277,14 @@ function renderWeather(data) {
             const dateStr = new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(slot.dt * 1000);
             const iconSlot = slot.weather?.[0]?.icon || '01d';
             const tempSlot = Math.round(slot.main?.temp || 0);
+            
+            // CAMBIO: También para el resumen diario
+            const iconPathDay = `assets/weather-icons/${iconSlot}.gif`;
+
             return `
                 <div class="forecast-day">
                     <span class="day">${dateStr}</span>
-                    <img src="https://openweathermap.org/img/wn/${iconSlot}.png" alt="icon">
+                    <img src="${iconPathDay}" alt="icon">
                     <span class="temp">${tempSlot}°</span>
                 </div >
             `;
