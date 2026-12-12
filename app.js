@@ -237,6 +237,31 @@ function renderWeather(data) {
             <span>Humedad: ${main.humidity || 0}%</span>
             <span>Viento: ${Math.round((wind?.speed || 0) * 3.6)} km/h</span>
         </div >
+<section class="weather-card__details">
+        <div class="weather-card__detail weather-card__detail--feels">
+          <img src="assets/icons/thermometer-list.svg" alt="Icono de sensación térmica" class="weather-card__detail-icon weather-card__detail-icon--feels" aria-hidden="true">
+          <div class="weather-card__detail-text">
+            <span class="weather-card__detail-value">${Math.round(main.feels_like || main.temp)}º</span>
+            <span class="weather-card__detail-label">Sensación</span>
+          </div>
+        </div>
+
+        <div class="weather-card__detail weather-card__detail--humidity">
+          <img src="assets/icons/droplet-percent.svg" alt="Icono de humedad" class="weather-card__detail-icon weather-card__detail-icon--humidity" aria-hidden="true">
+          <div class="weather-card__detail-text">
+            <span class="weather-card__detail-value">${main.humidity || 0}%</span>
+            <span class="weather-card__detail-label">Humedad</span>
+          </div>
+        </div>
+
+        <div class="weather-card__detail weather-card__detail--wind">
+          <img src="/assets/icons/wind.svg" alt="Icono de velocidad del viento" class="weather-card__detail-icon weather-card__detail-icon--wind" aria-hidden="true">
+          <div class="weather-card__detail-text">
+            <span class="weather-card__detail-value">${Math.round((wind?.speed || 0) * 3.6)}km/h</span>
+            <span class="weather-card__detail-label">Viento</span>
+          </div>
+        </div>
+</section>
     `;
 
     // 3. Renderizado de las horas (Próximos 6 tramos)
