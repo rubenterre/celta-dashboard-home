@@ -328,27 +328,46 @@ function renderNextMatch(data) {
     
     // Si la API nos dice que no hay partidos programados
     if (data.error) {
-        container.innerHTML = `<div class="no-data">No hay partidos próximos</div>`;
+        container.innerHTML = `<div class="no-data">No hay partidos próximos</div`;
         return;
     }
 
-    // Si los datos son correctos, mostramos el partido
+    // Construimos la tarjeta de partido con escudos
     container.innerHTML = `
         <div class="match-card">
-            <div class="match-info">
+            <div class="match-header">
                 <span class="competition">${data.competition}</span>
-                <div class="teams">
-                    <span class="team">${data.homeTeam} (${data.homeCode})</span>
-                    <span class="vs">vs</span>
-                    <span class="team">${data.awayTeam} (${data.awayCode})</span>
+            </div>
+            
+            <div class="match-content">
+                <!-- Equipo Local -->
+                <div class="team-box">
+                    <img src="teams/${data.homeCode}.png" class="team-crest" onerror="this.src='assets/placeholder-team.png'">
+                    <span class="team-name">${data.homeTeam}</span>
                 </div>
-                <div class="match-time">${new Date(data.utcDate).toLocaleString('es-ES', { 
-                    weekday: 'short', 
-                    day: 'numeric', 
-                    month: 'short', 
-                    hour: '2-digit', 
-                    minute: '2-digit' 
-                })}</div>
+
+                <div class="vs-divider">
+                    <span class="vs-text">VS</span>
+                </div>
+
+                <!-- Equipo Visitante -->
+                <div class="team-box">
+                    <img src="teams/${data.awayCode}.png" class="team-crest" onerror="this.src='assets/placeholder-team.png'">
+                    <span class="team-name">${data.awayTeam}</span>
+                </div>
+            </div>
+
+            <div class="match-footer">
+                <div class="match-time">
+                    <span class="icon-clock">🕒</span>
+                    ${new Date(data.utcDate).toLocaleString('es-ES', { 
+                        weekday: 'short', 
+                        day: 'numeric', 
+                        month: 'short', 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    })}
+                </div>
             </div>
         </div>
     `;
