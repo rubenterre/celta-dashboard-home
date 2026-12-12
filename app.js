@@ -342,7 +342,7 @@ function renderNextMatch(data) {
             <div class="match-content">
                 <!-- Equipo Local -->
                 <div class="team-box">
-                    <img src="teams/${data.homeCode}.png" class="team-crest" onerror="this.src='assets/placeholder-team.png'">
+                    <img src="assets/teams/${data.homeCode.toLowerCase()}.png" class="team-crest" onerror="this.src='assets/placeholder-team.png'">
                     <span class="team-name">${data.homeTeam}</span>
                 </div>
 
@@ -352,7 +352,7 @@ function renderNextMatch(data) {
 
                 <!-- Equipo Visitante -->
                 <div class="team-box">
-                    <img src="teams/${data.awayCode}.png" class="team-crest" onerror="this.src='assets/placeholder-team.png'">
+                    <img src="assets/teams/${data.awayCode.toLowerCase()}.png" class="team-crest" onerror="this.src='assets/placeholder-team.png'">
                     <span class="team-name">${data.awayTeam}</span>
                 </div>
             </div>
