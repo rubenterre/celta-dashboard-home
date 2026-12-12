@@ -255,7 +255,7 @@ justify-content: center;
 /* weather card current weather */
 
 .weather-card__details{
-    width: 303px;
+    width: 265px;
     margin-top: 1rem;
     height: 83px;
 /*     background: linear-gradient( 180deg , rgba(0, 0, 0, 0) 0% , rgba(1, 5, 8, 1) 100% );
@@ -327,18 +327,18 @@ justify-content: center;
         overflow-y: auto;
     }
     .panel-footer { grid-column: 1;
-    height: 300px; justify-content: center; }
+    height: 230px; justify-content: center; }
 }
 
 /* --- Match Card Pro Design --- */
 .match-card {
-    background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
-    border: 1px solid rgba(177, 146, 33, 0.3); /* Un toque de dorado */
+/*     background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+    border: 1px solid rgba(177, 146, 33, 0.3); */
     border-radius: 15px;
     padding: 0;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    max-width: 500px;
+/*     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+ */    max-width: 500px;
     margin: 0 auto;
 }
 
@@ -369,7 +369,7 @@ justify-content: center;
     display: flex;
     align-items: center;
     justify-content: space-around;
-    padding: 25px 15px;
+    padding: 5px 15px;
 }
 
 .team-box {
