@@ -236,7 +236,7 @@ justify-content: center;
 }
 
 .weather-main img{
-    width: 300px;
+    width: 200px;
 }
 
 .temp-big{
@@ -265,7 +265,7 @@ justify-content: center;
 }
 
 .forecast-item img{
-    width: 90px;
+    width: 60px;
 }
 
 .forecast-days{
@@ -281,7 +281,7 @@ justify-content: center;
 }
 
 .forecast-day img{
-    width: 90px;
+    width: 60px;
 }
 
 /* Responsive */
@@ -291,7 +291,8 @@ justify-content: center;
         grid-template-rows: auto auto auto auto;
         overflow-y: auto;
     }
-    .panel-footer { grid-column: 1; }
+    .panel-footer { grid-column: 1;
+    height: 300px; justify-content: center; }
 }
 
 /* --- Match Card Pro Design --- */
