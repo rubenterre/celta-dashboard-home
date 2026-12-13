@@ -6,9 +6,10 @@
     "end": 7,
     "dim_opacity": 0.4
   },
-  "refresh_intervals": {
-    "weather": 900,
-    "standings": 300,
-    "next_match": 1800
-  }
+"refresh_intervals": {
+  "weather": 900,
+  "standings": 300,
+  "next_match": 1800,
+  "matches": 300
+}
 }

@@ -171,18 +171,26 @@ async function fetchNextMatch() {
 }
 
 async function fetchMatches() {
+    const container = document.querySelector('.matches-section');
     try {
         const res = await fetch('/api/matches');
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (data.error) throw new Error(data.error);
         localStorage.setItem('last_matches', JSON.stringify(data));
         renderMatches(data);
     } catch (e) {
+        console.warn('Error matches:', e.message);
         const cached = localStorage.getItem('last_matches');
-        if (cached) renderMatches(JSON.parse(cached));
+        if (cached) {
+            renderMatches(JSON.parse(cached));
+        } else if (container) {
+            container.innerHTML = `<div class="no-data">Jornada no disponible</div>`;
+        }
         updateGlobalStatus("error", "Jornada no disponible");
     }
 }
+
 
 // --- Renderizado (UI) ---
 
@@ -377,7 +385,7 @@ function renderNextMatch(data) {
 
             <div class="match-content">
                 <div class="team-box">
-                    <img src="assets/teams/${data.homeCode.toLowerCase()}.png" class="team-crest" onerror="this.onerror=null;this.src='assets/placeholder-team.png'">
+<img src="assets/teams/${data.homeCode.toLowerCase()}.png" class="team-crest" data-fallback="assets/placeholder-team.png">
                     <span class="team-name">${data.homeTeam}</span>
                 </div>
 
@@ -386,7 +394,7 @@ function renderNextMatch(data) {
                 </div>
 
                 <div class="team-box">
-                    <img src="assets/teams/${data.awayCode.toLowerCase()}.png" class="team-crest" onerror="this.onerror=null;this.src='assets/placeholder-team.png'">
+<img src="assets/teams/${data.awayCode.toLowerCase()}.png" class="team-crest" data-fallback="assets/placeholder-team.png">
                     <span class="team-name">${data.awayTeam}</span>
                 </div>
             </div>
@@ -395,17 +403,28 @@ function renderNextMatch(data) {
                 <div class="match-time">
                     <span class="icon-clock">🕒</span>
                     ${new Date(data.utcDate).toLocaleString('es-ES', {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    })}
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+    })}
                 </div>
             </div>
         </div>
     `;
+    attachCrestFallbacks(container);
 }
+
+function attachCrestFallbacks(container) {
+    container.querySelectorAll('img[data-fallback]').forEach(img => {
+        img.addEventListener('error', () => {
+            const fb = img.dataset.fallback;
+            if (fb && img.getAttribute('src') !== fb) img.src = fb;
+        }, { once: true });
+    });
+}
+
 
 function renderMatches(data) {
     const container = document.querySelector('.matches-section');
@@ -427,7 +446,7 @@ function renderMatches(data) {
         const homeScore = match.score?.fullTime?.home;
         const awayScore = match.score?.fullTime?.away;
         const hasScore = homeScore !== null && homeScore !== undefined &&
-                         awayScore !== null && awayScore !== undefined;
+            awayScore !== null && awayScore !== undefined;
 
         const homeClass = isFinished && hasScore && homeScore < awayScore ? 'is-loser' : '';
         const awayClass = isFinished && hasScore && awayScore < homeScore ? 'is-loser' : '';
@@ -459,16 +478,15 @@ function renderMatches(data) {
                 </div>
                 <div class="match-mini__row ${homeClass}">
                     <div class="match-mini__team">
-                        <img src="${homeCrest}" alt="${homeTla}" class="match-mini__crest"
-                             onerror="this.onerror=null;this.src='${fallbackHome}'">
+                <img src="${homeCrest}" alt="${homeTla}" class="match-mini__crest" data-fallback="${fallbackHome}">
                         <span class="match-mini__tla">${homeTla}</span>
                     </div>
                     <span class="match-mini__score">${hasScore ? homeScore : '-'}</span>
                 </div>
                 <div class="match-mini__row ${awayClass}">
                     <div class="match-mini__team">
-                        <img src="${awayCrest}" alt="${awayTla}" class="match-mini__crest"
-                             onerror="this.onerror=null;this.src='${fallbackAway}'">
+                        <img src="${awayCrest}" alt="${awayTla}" class="match-mini__crest" data-fallback="${fallbackAway}">
+
                         <span class="match-mini__tla">${awayTla}</span>
                     </div>
                     <span class="match-mini__score">${hasScore ? awayScore : '-'}</span>
@@ -476,6 +494,7 @@ function renderMatches(data) {
             </article>
         `;
     }).join('');
+    attachCrestFallbacks(container);
 }
 
 function updateGlobalStatus(type, message) {

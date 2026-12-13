@@ -790,3 +790,13 @@ td.team-cell {
     color: var(--text-soft);
     font-weight: 500;
 }
+
+.matches-section .no-data {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-soft);
+    font-size: 1rem;
+}
