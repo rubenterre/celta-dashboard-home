@@ -201,7 +201,7 @@ function renderCalendar() {
     container.innerHTML = html;
 }
 
-function renderWeather(data) {
+/* function renderWeather(data) {
     const container = document.getElementById('weather-current');
     const cityEl = document.getElementById('weather-city');
     const hourContainer = document.getElementById('weather-forecast-hours');
@@ -312,7 +312,7 @@ function renderWeather(data) {
     } else {
         dayContainer.innerHTML = '';
     }
-}
+} */
 
 function renderStandings(data) {
     const tbody = document.getElementById('standings-body');
@@ -343,7 +343,93 @@ function renderStandings(data) {
     });
 }
 
-function renderNextMatch(data) {
+async function fetchMatches() {
+    try {
+        const res = await fetch('/api/matches');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        localStorage.setItem('last_matches', JSON.stringify(data));
+        renderMatches(data);
+    } catch (e) {
+        const cached = localStorage.getItem('last_matches');
+        if (cached) renderMatches(JSON.parse(cached));
+        updateGlobalStatus("error", "Jornada no disponible");
+    }
+}
+
+function renderMatches(data) {
+    const container = document.querySelector('.matches-section');
+    if (!container) return;
+
+    const matches = Array.isArray(data) ? data : (data?.matches || []);
+    if (!matches.length) {
+        container.innerHTML = `<div class="no-data">Sin partidos disponibles</div>`;
+        return;
+    }
+
+    container.innerHTML = matches.slice(0, 10).map(match => {
+        const homeTla = match.homeTeam?.tla || 'LOC';
+        const awayTla = match.awayTeam?.tla || 'VIS';
+        const isCelta = homeTla === 'CEL' || awayTla === 'CEL';
+        const isLive = match.status === 'IN_PLAY' || match.status === 'PAUSED';
+        const isFinished = match.status === 'FINISHED';
+
+        const homeScore = match.score?.fullTime?.home;
+        const awayScore = match.score?.fullTime?.away;
+        const hasScore = homeScore !== null && homeScore !== undefined &&
+                         awayScore !== null && awayScore !== undefined;
+
+        const homeClass = isFinished && hasScore && homeScore < awayScore ? 'is-loser' : '';
+        const awayClass = isFinished && hasScore && awayScore < homeScore ? 'is-loser' : '';
+
+        let statusLabel = '';
+        if (isLive) {
+            statusLabel = match.status === 'PAUSED' ? 'DESC' : 'EN VIVO';
+        } else if (isFinished) {
+            statusLabel = 'FIN';
+        } else if (match.status === 'POSTPONED') {
+            statusLabel = 'APLAZ';
+        } else {
+            const d = new Date(match.utcDate);
+            const day = new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(d).replace('.', '');
+            const time = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+            statusLabel = `${day} ${time}`;
+        }
+
+        const homeCrest = `assets/teams/${homeTla.toLowerCase()}.png`;
+        const awayCrest = `assets/teams/${awayTla.toLowerCase()}.png`;
+        const fallbackHome = match.homeTeam?.crest || 'assets/placeholder-team.png';
+        const fallbackAway = match.awayTeam?.crest || 'assets/placeholder-team.png';
+
+        return `
+            <article class="match-mini ${isCelta ? 'match-mini--celta' : ''} ${isLive ? 'match-mini--live' : ''}">
+                <div class="match-mini__header">
+                    <span>${statusLabel}</span>
+                    ${isLive ? '<span class="match-mini__live-dot"></span>' : ''}
+                </div>
+                <div class="match-mini__row ${homeClass}">
+                    <div class="match-mini__team">
+                        <img src="${homeCrest}" alt="${homeTla}" class="match-mini__crest"
+                             onerror="this.onerror=null;this.src='${fallbackHome}'">
+                        <span class="match-mini__tla">${homeTla}</span>
+                    </div>
+                    <span class="match-mini__score">${hasScore ? homeScore : '-'}</span>
+                </div>
+                <div class="match-mini__row ${awayClass}">
+                    <div class="match-mini__team">
+                        <img src="${awayCrest}" alt="${awayTla}" class="match-mini__crest"
+                             onerror="this.onerror=null;this.src='${fallbackAway}'">
+                        <span class="match-mini__tla">${awayTla}</span>
+                    </div>
+                    <span class="match-mini__score">${hasScore ? awayScore : '-'}</span>
+                </div>
+            </article>
+        `;
+    }).join('');
+}
+
+
+/* function renderNextMatch(data) {
     const container = document.getElementById('next-match');
     
     // Si la API nos dice que no hay partidos programados
@@ -392,7 +478,7 @@ function renderNextMatch(data) {
             </div>
         </div>
     `;
-}
+} */
 
 function updateGlobalStatus(type, message) {
     const dot = document.querySelector('.status-dot');
