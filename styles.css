@@ -986,8 +986,8 @@ justify-content: center;
 }
 
 #clock-time {
-    font-size: clamp(2.8rem, 5.5vw, 4.2rem);
-    font-weight: 700;
+/*     font-size: clamp(2.8rem, 5.5vw, 4.2rem);
+ */ font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
