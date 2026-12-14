@@ -570,7 +570,7 @@ img { object-fit: contain; }
 }
 
 #clock-time {
-    font-size: clamp(4rem, 10vw, 6rem);
+    font-size: clamp(2.8rem, 8.5vw, 9.2rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
