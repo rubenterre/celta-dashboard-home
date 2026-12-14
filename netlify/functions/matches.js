@@ -14,9 +14,13 @@ exports.handler = async () => {
         const matchday = comp.currentSeason?.currentMatchday;
         if (!matchday) throw new Error('Sin jornada actual');
 
-        const res = await fetch(`${base}/matches?matchday=${matchday}`, { headers });
-        if (!res.ok) throw new Error(`matches ${res.status}`);
-        const data = await res.json();
+let current = matchday;
+let data = await (await fetch(`${base}/matches?matchday=${current}`, { headers })).json();
+const started = (data.matches || []).some(m => ['IN_PLAY', 'PAUSED', 'FINISHED'].includes(m.status));
+if (!started && current > 1) {
+    current -= 1;
+    data = await (await fetch(`${base}/matches?matchday=${current}`, { headers })).json();
+}
 
         return {
             statusCode: 200,
