@@ -5,8 +5,7 @@ const API_TOKEN =
 const API_BASE = 'https://api.football-data.org/v4';
 const LALIGA_CODE = 'PD';
 const CELTA_ID = 558;
-const WINDOW_DAYS = 14;
-const STARTED = ['IN_PLAY', 'PAUSED', 'FINISHED'];
+const MIN_FINISHED = 8; // de 10: tolera aplazados y retrasos de la API
 
 async function fetchWithAuth(url) {
     const response = await fetch(url, { headers: { 'X-Auth-Token': API_TOKEN } });
@@ -16,17 +15,8 @@ async function fetchWithAuth(url) {
     return response.json();
 }
 
-function toISODate(date) {
-    return date.toISOString().split('T')[0];
-}
-
 function formatTeam(team) {
-    return {
-        id: team.id,
-        name: team.name,
-        tla: team.tla,
-        crest: team.crest
-    };
+    return { id: team.id, name: team.name, tla: team.tla, crest: team.crest };
 }
 
 function formatMatch(m) {
@@ -37,27 +27,35 @@ function formatMatch(m) {
         utcDate: m.utcDate,
         homeTeam: formatTeam(m.homeTeam),
         awayTeam: formatTeam(m.awayTeam),
-        score: { fullTime: { home: m.score?.fullTime?.home ?? null, away: m.score?.fullTime?.away ?? null } },
+        score: {
+            fullTime: {
+                home: m.score?.fullTime?.home ?? null,
+                away: m.score?.fullTime?.away ?? null
+            }
+        },
         isCelta: m.homeTeam.id === CELTA_ID || m.awayTeam.id === CELTA_ID
     };
 }
 
 async function fetchLastMatchday() {
-    const from = new Date();
-    from.setDate(from.getDate() - WINDOW_DAYS);
-    const to = new Date();
-    to.setDate(to.getDate() + WINDOW_DAYS);
+    const data = await fetchWithAuth(
+        `${API_BASE}/competitions/${LALIGA_CODE}/matches?status=FINISHED`
+    );
+    const finished = data.matches || [];
 
-    const url = `${API_BASE}/competitions/${LALIGA_CODE}/matches?dateFrom=${toISODate(from)}&dateTo=${toISODate(to)}`;
-    const data = await fetchWithAuth(url);
-    const all = data.matches || [];
+    const byDay = {};
+    finished.forEach(m => {
+        (byDay[m.matchday] ||= []).push(m);
+    });
 
-    const startedDays = all.filter(m => STARTED.includes(m.status)).map(m => m.matchday);
-    if (!startedDays.length) throw new Error('Sin jornada reciente');
+    const candidates = Object.keys(byDay)
+        .map(Number)
+        .filter(day => byDay[day].length >= MIN_FINISHED);
 
-    const matchday = Math.max(...startedDays);
-    const matches = all
-        .filter(m => m.matchday === matchday)
+    if (!candidates.length) throw new Error('Sin jornada completada');
+
+    const matchday = Math.max(...candidates);
+    const matches = byDay[matchday]
         .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
         .map(formatMatch);
 
