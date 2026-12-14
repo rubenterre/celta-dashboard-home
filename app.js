@@ -439,7 +439,7 @@ function renderMatches(data) {
     container.innerHTML = matches.slice(0, 10).map(match => {
         const homeTla = match.homeTeam?.tla || 'LOC';
         const awayTla = match.awayTeam?.tla || 'VIS';
-        const isCelta = homeTla === 'CEL' || awayTla === 'CEL';
+        const isCelta = match.isCelta ?? (homeTla === 'CEL' || awayTla === 'CEL');
         const isLive = match.status === 'IN_PLAY' || match.status === 'PAUSED';
         const isFinished = match.status === 'FINISHED';
 
