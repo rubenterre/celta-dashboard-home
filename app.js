@@ -7,17 +7,6 @@ let config = {};
 let refreshTimers = [];
 let dailyReloadTimer = null;
 
-// Excepciones por ID de equipo (football-data.org) y alias de códigos/nombres
-const TEAM_CREST_BY_ID = {
-    78: 'assets/teams/atm.png',  // Atlético de Madrid
-    558: 'assets/teams/cel.png'  // RC Celta de Vigo
-};
-
-const TEAM_CODE_ALIASES = {
-    atb: 'ath',
-    atl: 'atm'
-};
-
 // --- Inicialización ---
 
 async function init() {
@@ -227,34 +216,44 @@ async function fetchMatches() {
 
 // --- Escudos de Equipos ---
 
-function normalizeTeamKey(value) {
-    if (!value) return '';
-    return String(value)
-        .trim()
+function slugify(text) {
+    if (!text) return 'placeholder';
+    return String(text)
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+        .replace(/^-|-$/g, '') || 'placeholder';
 }
 
-function getTeamCrest({ id, code, shortName, name }) {
-    if (id && TEAM_CREST_BY_ID[id]) {
-        return TEAM_CREST_BY_ID[id];
-    }
+function getTeamLogo(teamName) {
+    const name = (teamName || '').toLowerCase();
+    if (name.includes('celta')) return 'celta';
+    if (name.includes('espanyol')) return 'espanyol';
+    if (name.includes('barcelona') || name.includes('fc barcelona')) return 'barcelona';
+    if (name.includes('real madrid')) return 'real-madrid';
+    if (name.includes('atlético') || name.includes('atletico')) return 'atletico';
+    if (name.includes('sevilla')) return 'sevilla';
+    if (name.includes('betis')) return 'betis';
+    if (name.includes('real sociedad')) return 'real-sociedad';
+    if (name.includes('villarreal')) return 'villarreal';
+    if (name.includes('athletic')) return 'athletic';
+    if (name.includes('valencia')) return 'valencia';
+    if (name.includes('osasuna')) return 'osasuna';
+    if (name.includes('rayo')) return 'rayo';
+    if (name.includes('alavés') || name.includes('alaves')) return 'alaves';
+    if (name.includes('elche')) return 'elche';
+    if (name.includes('getafe')) return 'getafe';
+    if (name.includes('mallorca')) return 'mallorca';
+    if (name.includes('levante')) return 'levante';
+    if (name.includes('oviedo')) return 'oviedo';
+    if (name.includes('girona')) return 'girona';
+    return slugify(teamName);
+}
 
-    const rawCode = normalizeTeamKey(code);
-    if (rawCode) {
-        const mappedCode = TEAM_CODE_ALIASES[rawCode] || rawCode;
-        return `assets/teams/${mappedCode}.png`;
-    }
-
-    const slug = normalizeTeamKey(shortName || name);
-    if (slug) {
-        return `assets/teams/${slug}.png`;
-    }
-
-    return 'assets/placeholder-team.png';
+function getTeamCrestUrl(teamName) {
+    const logoKey = getTeamLogo(teamName);
+    return `assets/teams/${logoKey}.png`;
 }
 
 function attachCrestFallbacks(container) {
@@ -450,19 +449,8 @@ function renderNextMatch(data) {
         return;
     }
 
-    const homeCrest = getTeamCrest({
-        id: data.homeId,
-        code: data.homeCode,
-        shortName: data.homeShortName,
-        name: data.homeTeam
-    });
-
-    const awayCrest = getTeamCrest({
-        id: data.awayId,
-        code: data.awayCode,
-        shortName: data.awayShortName,
-        name: data.awayTeam
-    });
+    const homeCrest = getTeamCrestUrl(data.homeShortName || data.homeTeam);
+    const awayCrest = getTeamCrestUrl(data.awayShortName || data.awayTeam);
 
     container.innerHTML = `
         <div class="match-card">
@@ -543,20 +531,8 @@ function renderMatches(data) {
             statusLabel = `${day} ${time}`;
         }
 
-        const homeCrest = getTeamCrest({
-            id: match.homeTeam?.id,
-            code: homeTla,
-            shortName: match.homeTeam?.shortName,
-            name: match.homeTeam?.name
-        });
-
-        const awayCrest = getTeamCrest({
-            id: match.awayTeam?.id,
-            code: awayTla,
-            shortName: match.awayTeam?.shortName,
-            name: match.awayTeam?.name
-        });
-
+        const homeCrest = getTeamCrestUrl(match.homeTeam?.shortName || match.homeTeam?.name || homeTla);
+        const awayCrest = getTeamCrestUrl(match.awayTeam?.shortName || match.awayTeam?.name || awayTla);
         const fallbackCrest = 'assets/placeholder-team.png';
 
         return `
