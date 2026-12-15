@@ -48,9 +48,20 @@ async function fetchLastMatchday() {
         (byDay[m.matchday] ||= []).push(m);
     });
 
-    const candidates = Object.keys(byDay)
+    // Jornadas que tienen al menos un partido terminado del Celta
+    const celtaDays = Object.keys(byDay)
         .map(Number)
-        .filter(day => byDay[day].length >= MIN_FINISHED);
+        .filter(day =>
+            byDay[day].some(
+                m => m.homeTeam?.id === CELTA_ID || m.awayTeam?.id === CELTA_ID
+            )
+        );
+
+    const candidates = celtaDays.length
+        ? celtaDays
+        : Object.keys(byDay)
+            .map(Number)
+            .filter(day => byDay[day].length >= MIN_FINISHED);
 
     if (!candidates.length) throw new Error('Sin jornada completada');
 
@@ -61,6 +72,7 @@ async function fetchLastMatchday() {
 
     return { matchday, matches, fetchedAt: new Date().toISOString() };
 }
+
 
 exports.handler = async () => {
     if (!API_TOKEN) {
