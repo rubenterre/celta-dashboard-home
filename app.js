@@ -248,6 +248,8 @@ function getTeamLogo(teamName) {
     if (name.includes('levante')) return 'levante';
     if (name.includes('oviedo')) return 'oviedo';
     if (name.includes('girona')) return 'girona';
+    if (name.includes('malaga')) return 'malaga-cf';
+    if (name.includes('coruna')) return 'rc-deportivo-la-coruna';
     return slugify(teamName);
 }
 
