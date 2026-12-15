@@ -5,6 +5,18 @@
 
 let config = {};
 let refreshTimers = [];
+let dailyReloadTimer = null;
+
+// Excepciones por ID de equipo (football-data.org) y alias de códigos/nombres
+const TEAM_CREST_BY_ID = {
+    78: 'assets/teams/atm.png',  // Atlético de Madrid
+    558: 'assets/teams/cel.png'  // RC Celta de Vigo
+};
+
+const TEAM_CODE_ALIASES = {
+    atb: 'ath',
+    atl: 'atm'
+};
 
 // --- Inicialización ---
 
@@ -83,22 +95,36 @@ function setupNightMode() {
 async function refreshAll() {
     updateGlobalStatus("loading", "Actualizando...");
 
-    await Promise.all([
+    const results = await Promise.all([
         fetchWeather(),
         fetchStandings(),
         fetchNextMatch(),
         fetchMatches()
     ]);
 
-    updateGlobalStatus(
-        "ok",
-        "Actualizado: " + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-    );
+    const hasErrors = results.some(ok => ok === false);
+
+    if (hasErrors) {
+        updateGlobalStatus(
+            "error",
+            "Aviso a las " + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        );
+    } else {
+        updateGlobalStatus(
+            "ok",
+            "Actualizado: " + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        );
+    }
 }
 
 function setupIntervals() {
     refreshTimers.forEach(clearInterval);
     refreshTimers = [];
+
+    if (dailyReloadTimer) {
+        clearInterval(dailyReloadTimer);
+        dailyReloadTimer = null;
+    }
 
     const intervals = config.refresh_intervals || {};
 
@@ -116,7 +142,7 @@ function setupIntervals() {
     refreshTimers.push(setInterval(fetchMatches, matchesInterval * 1000));
 
     // Recarga total una vez al día a las 04:00 para evitar fugas de memoria
-    setInterval(() => {
+    dailyReloadTimer = setInterval(() => {
         const now = new Date();
         if (now.getHours() === 4 && now.getMinutes() === 0) {
             location.reload();
@@ -133,11 +159,13 @@ async function fetchWeather() {
         const data = await res.json();
         localStorage.setItem('last_weather', JSON.stringify(data));
         renderWeather(data);
+        return true;
     } catch (e) {
         console.warn("Error weather, cargando caché...");
         const cached = localStorage.getItem('last_weather');
         if (cached) renderWeather(JSON.parse(cached));
         updateGlobalStatus("error", "Clima no disponible");
+        return false;
     }
 }
 
@@ -148,10 +176,12 @@ async function fetchStandings() {
         const data = await res.json();
         localStorage.setItem('last_standings', JSON.stringify(data));
         renderStandings(data);
+        return true;
     } catch (e) {
         const cached = localStorage.getItem('last_standings');
         if (cached) renderStandings(JSON.parse(cached));
         updateGlobalStatus("error", "Clasificación no disponible");
+        return false;
     }
 }
 
@@ -163,10 +193,12 @@ async function fetchNextMatch() {
         if (data.error) throw new Error(data.error);
         localStorage.setItem('last_match', JSON.stringify(data));
         renderNextMatch(data);
+        return true;
     } catch (e) {
         const cached = localStorage.getItem('last_match');
         if (cached) renderNextMatch(JSON.parse(cached));
         updateGlobalStatus("error", "Próximo partido no disponible");
+        return false;
     }
 }
 
@@ -179,6 +211,7 @@ async function fetchMatches() {
         if (data.error) throw new Error(data.error);
         localStorage.setItem('last_matches', JSON.stringify(data));
         renderMatches(data);
+        return true;
     } catch (e) {
         console.warn('Error matches:', e.message);
         const cached = localStorage.getItem('last_matches');
@@ -188,9 +221,50 @@ async function fetchMatches() {
             container.innerHTML = `<div class="no-data">Jornada no disponible</div>`;
         }
         updateGlobalStatus("error", "Jornada no disponible");
+        return false;
     }
 }
 
+// --- Escudos de Equipos ---
+
+function normalizeTeamKey(value) {
+    if (!value) return '';
+    return String(value)
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
+function getTeamCrest({ id, code, shortName, name }) {
+    if (id && TEAM_CREST_BY_ID[id]) {
+        return TEAM_CREST_BY_ID[id];
+    }
+
+    const rawCode = normalizeTeamKey(code);
+    if (rawCode) {
+        const mappedCode = TEAM_CODE_ALIASES[rawCode] || rawCode;
+        return `assets/teams/${mappedCode}.png`;
+    }
+
+    const slug = normalizeTeamKey(shortName || name);
+    if (slug) {
+        return `assets/teams/${slug}.png`;
+    }
+
+    return 'assets/placeholder-team.png';
+}
+
+function attachCrestFallbacks(container) {
+    container.querySelectorAll('img[data-fallback]').forEach(img => {
+        img.addEventListener('error', () => {
+            const fb = img.dataset.fallback;
+            if (fb && img.getAttribute('src') !== fb) img.src = fb;
+        }, { once: true });
+    });
+}
 
 // --- Renderizado (UI) ---
 
@@ -376,6 +450,20 @@ function renderNextMatch(data) {
         return;
     }
 
+    const homeCrest = getTeamCrest({
+        id: data.homeId,
+        code: data.homeCode,
+        shortName: data.homeShortName,
+        name: data.homeTeam
+    });
+
+    const awayCrest = getTeamCrest({
+        id: data.awayId,
+        code: data.awayCode,
+        shortName: data.awayShortName,
+        name: data.awayTeam
+    });
+
     container.innerHTML = `
         <div class="match-card">
             <div class="match-header">
@@ -385,7 +473,7 @@ function renderNextMatch(data) {
 
             <div class="match-content">
                 <div class="team-box">
-<img src="assets/teams/${data.homeCode.toLowerCase()}.png" class="team-crest" data-fallback="assets/placeholder-team.png">
+                    <img src="${homeCrest}" alt="${data.homeTeam}" class="team-crest" data-fallback="assets/placeholder-team.png">
                     <span class="team-name">${data.homeTeam}</span>
                 </div>
 
@@ -394,7 +482,7 @@ function renderNextMatch(data) {
                 </div>
 
                 <div class="team-box">
-<img src="assets/teams/${data.awayCode.toLowerCase()}.png" class="team-crest" data-fallback="assets/placeholder-team.png">
+                    <img src="${awayCrest}" alt="${data.awayTeam}" class="team-crest" data-fallback="assets/placeholder-team.png">
                     <span class="team-name">${data.awayTeam}</span>
                 </div>
             </div>
@@ -415,16 +503,6 @@ function renderNextMatch(data) {
     `;
     attachCrestFallbacks(container);
 }
-
-function attachCrestFallbacks(container) {
-    container.querySelectorAll('img[data-fallback]').forEach(img => {
-        img.addEventListener('error', () => {
-            const fb = img.dataset.fallback;
-            if (fb && img.getAttribute('src') !== fb) img.src = fb;
-        }, { once: true });
-    });
-}
-
 
 function renderMatches(data) {
     const container = document.querySelector('.matches-section');
@@ -465,10 +543,21 @@ function renderMatches(data) {
             statusLabel = `${day} ${time}`;
         }
 
-        const homeCrest = `assets/teams/${homeTla.toLowerCase()}.png`;
-        const awayCrest = `assets/teams/${awayTla.toLowerCase()}.png`;
-        const fallbackHome = match.homeTeam?.crest || 'assets/placeholder-team.png';
-        const fallbackAway = match.awayTeam?.crest || 'assets/placeholder-team.png';
+        const homeCrest = getTeamCrest({
+            id: match.homeTeam?.id,
+            code: homeTla,
+            shortName: match.homeTeam?.shortName,
+            name: match.homeTeam?.name
+        });
+
+        const awayCrest = getTeamCrest({
+            id: match.awayTeam?.id,
+            code: awayTla,
+            shortName: match.awayTeam?.shortName,
+            name: match.awayTeam?.name
+        });
+
+        const fallbackCrest = 'assets/placeholder-team.png';
 
         return `
             <article class="match-mini ${isCelta ? 'match-mini--celta' : ''} ${isLive ? 'match-mini--live' : ''}">
@@ -478,15 +567,14 @@ function renderMatches(data) {
                 </div>
                 <div class="match-mini__row ${homeClass}">
                     <div class="match-mini__team">
-                <img src="${homeCrest}" alt="${homeTla}" class="match-mini__crest" data-fallback="${fallbackHome}">
+                        <img src="${homeCrest}" alt="${homeTla}" class="match-mini__crest" data-fallback="${fallbackCrest}">
                         <span class="match-mini__tla">${homeTla}</span>
                     </div>
                     <span class="match-mini__score">${hasScore ? homeScore : '-'}</span>
                 </div>
                 <div class="match-mini__row ${awayClass}">
                     <div class="match-mini__team">
-                        <img src="${awayCrest}" alt="${awayTla}" class="match-mini__crest" data-fallback="${fallbackAway}">
-
+                        <img src="${awayCrest}" alt="${awayTla}" class="match-mini__crest" data-fallback="${fallbackCrest}">
                         <span class="match-mini__tla">${awayTla}</span>
                     </div>
                     <span class="match-mini__score">${hasScore ? awayScore : '-'}</span>
